@@ -7,12 +7,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const steamHiddenFields = [
-        // Advertising
-        "advertising_radius_miles",
-        "advertise_to_full_service_area",
-        "advertising_campaign_link",
-        "advertising_progress",
-
         // Weather
         "weather_heat_index_f",
         "weather_temperature_f",
