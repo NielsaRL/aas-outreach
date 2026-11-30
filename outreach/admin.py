@@ -1043,16 +1043,7 @@ class ScheduledEventAdmin(admin.ModelAdmin):
                     round(130 + ((illumination / 100) * 125)),
                 )
 
-                if illumination < 12:
-                    moon_icon = "ðŸŒ‘"
-                elif illumination < 37:
-                    moon_icon = "ðŸŒ’"
-                elif illumination < 62:
-                    moon_icon = "ðŸŒ“"
-                elif illumination < 87:
-                    moon_icon = "ðŸŒ”"
-                else:
-                    moon_icon = "ðŸŒ•"
+                moon_icon = moon_data["moon_icon"]
 
                 week.append(
                     {

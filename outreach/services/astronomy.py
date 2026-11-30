@@ -79,30 +79,29 @@ def calculate_moon_info(event_date, timezone_name):
 
     t = ts.from_datetime(local_noon)
 
-    phase_degrees = almanac.moon_phase(eph, t).degrees
+    phase_degrees = almanac.moon_phase(eph, t).degrees % 360
 
-    if phase_degrees < 45:
-        phase_name = "New Moon"
-    elif phase_degrees < 90:
-        phase_name = "Waxing Crescent"
-    elif phase_degrees < 135:
-        phase_name = "First Quarter"
-    elif phase_degrees < 180:
-        phase_name = "Waxing Gibbous"
-    elif phase_degrees < 225:
-        phase_name = "Full Moon"
-    elif phase_degrees < 270:
-        phase_name = "Waning Gibbous"
-    elif phase_degrees < 315:
-        phase_name = "Last Quarter"
-    else:
-        phase_name = "Waning Crescent"
+    phases = (
+        ("New Moon",        "\U0001F311"),
+        ("Waxing Crescent", "\U0001F312"),
+        ("First Quarter",   "\U0001F313"),
+        ("Waxing Gibbous",  "\U0001F314"),
+        ("Full Moon",       "\U0001F315"),
+        ("Waning Gibbous",  "\U0001F316"),
+        ("Last Quarter",    "\U0001F317"),
+        ("Waning Crescent", "\U0001F318"),
+    )
+
+    phase_index = int((phase_degrees + 22.5) // 45) % 8
+
+    phase_name, moon_icon = phases[phase_index]
 
     illumination = (1 - cos(radians(phase_degrees))) / 2 * 100
 
     return {
         "moon_phase": phase_name,
         "moon_illumination": round(illumination, 1),
+        "moon_icon": moon_icon,
     }
 
 

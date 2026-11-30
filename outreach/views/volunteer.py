@@ -141,16 +141,7 @@ def volunteer_calendar(request):
             illumination = moon_data.get("moon_illumination") or 0
             phase = moon_data.get("moon_phase", "")
 
-            if illumination < 12:
-                moon_icon = "🌑"
-            elif illumination < 37:
-                moon_icon = "🌒"
-            elif illumination < 62:
-                moon_icon = "🌓"
-            elif illumination < 87:
-                moon_icon = "🌔"
-            else:
-                moon_icon = "🌕"
+            moon_icon = moon_data["moon_icon"]
 
             week.append(
                 {
