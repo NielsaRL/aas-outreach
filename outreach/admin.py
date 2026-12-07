@@ -52,7 +52,7 @@ class EventVolunteerInline(admin.TabularInline):
     @admin.display(description="PFSP")
     def pfsp_status(self, obj):
         if not obj or not obj.volunteer_id:
-            return "â€”"
+            return "\u2014"
 
         if obj.volunteer.cleared_by_pfsp:
             return format_html(
@@ -64,7 +64,7 @@ class EventVolunteerInline(admin.TabularInline):
                 'color:#0f5132;'
                 'font-weight:600;'
                 '">{}</span>',
-                "âœ“ PFSP",
+                "\u2713 PFSP",
             )
 
         return format_html(

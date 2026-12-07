@@ -10,14 +10,30 @@ from outreach.models import ScheduledEvent
 def public_home(request):
     today = timezone.localdate()
 
-    events = list(
+    events = (
         ScheduledEvent.objects
-        .filter(event_date__gte=today)
-        .order_by("event_date", "start_time")[:9]
+        .filter(
+            event_date__gte=today,
+            status__in=[
+                "PLANNED",
+                "CONFIRMED",
+                "CANCELLED",
+                "RESCHEDULED",
+            ],
+        )
+        .order_by("event_date", "start_time", "pk")
     )
 
-    featured_event = events[0] if events else None
-    upcoming_events = events[1:] if len(events) > 1 else []
+    featured_event = events.filter(
+        status__in=["PLANNED", "CONFIRMED"]
+    ).first()
+
+    if featured_event:
+        upcoming_events = list(
+            events.exclude(pk=featured_event.pk)[:8]
+        )
+    else:
+        upcoming_events = list(events[:9])
 
     return render(
         request,

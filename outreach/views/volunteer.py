@@ -4,6 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
 import calendar
 from datetime import date, timedelta
@@ -40,6 +41,12 @@ def volunteer_portal(request):
         .filter(
             event_date__gte=today,
             event_date__lte=one_year_from_today,
+            status__in=[
+                "PLANNED",
+                "CONFIRMED",
+                "CANCELLED",
+                "RESCHEDULED",
+            ],
         )
         .order_by("event_date", "start_time")
     )
@@ -59,6 +66,7 @@ def volunteer_portal(request):
             .filter(
                 id__in=signed_up_event_ids,
                 event_date__lt=today,
+                status__in=VOLUNTEER_VISIBLE_STATUSES,
             )
             .order_by("-event_date", "-start_time")
         )
@@ -110,8 +118,14 @@ def volunteer_calendar(request):
         .filter(
             event_date__gte=first_day,
             event_date__lte=last_day,
+            status__in=[
+                "PLANNED",
+                "CONFIRMED",
+                "CANCELLED",
+                "RESCHEDULED",
+                "COMPLETED",
+            ],
         )
-        .exclude(status="CANCELLED")
         .select_related("partner")
         .order_by("event_date", "start_time")
     )
@@ -192,17 +206,37 @@ def volunteer_calendar(request):
         },
     )
 
+VOLUNTEER_VISIBLE_STATUSES = (
+    "PLANNED",
+    "CONFIRMED",
+    "CANCELLED",
+    "RESCHEDULED",
+    "COMPLETED",
+)
+
+
+def event_registration_is_open(event):
+    return (
+        event.status in ("PLANNED", "CONFIRMED")
+        and event.event_date >= timezone.localdate()
+        and event.allow_volunteer_registration
+    )
+
+
 @login_required
 def volunteer_for_event(request, event_id):
     if request.method != "POST":
         return redirect("volunteer_event_detail", event_id=event_id)
 
-    event = get_object_or_404(ScheduledEvent, id=event_id)
+    event = get_object_or_404(
+        ScheduledEvent,
+        id=event_id,
+        status__in=VOLUNTEER_VISIBLE_STATUSES,
+    )
 
-    if not event.allow_volunteer_registration:
+    if not event_registration_is_open(event):
         messages.info(
             request,
-            "This is an information-only event. "
             "Volunteer registration is not available.",
         )
         return redirect(
@@ -236,7 +270,11 @@ def volunteer_for_event(request, event_id):
     form = EventVolunteerSignupForm(request.POST)
 
     if not form.is_valid():
-        event = get_object_or_404(ScheduledEvent, id=event_id)
+        event = get_object_or_404(
+            ScheduledEvent,
+            id=event_id,
+            status__in=VOLUNTEER_VISIBLE_STATUSES,
+        )
 
         event_volunteers = (
             EventVolunteer.objects
@@ -266,10 +304,9 @@ def volunteer_for_event(request, event_id):
             .get(id=event_id)
         )
 
-        if not event.allow_volunteer_registration:
+        if not event_registration_is_open(event):
             messages.info(
                 request,
-                "This is an information-only event. "
                 "Volunteer registration is not available.",
             )
             return redirect(
@@ -312,8 +349,16 @@ def volunteer_for_event(request, event_id):
 
 
 @login_required
+@require_POST
 def cancel_volunteer_for_event(request, event_id):
-    event = get_object_or_404(ScheduledEvent, id=event_id)
+    event = get_object_or_404(
+        ScheduledEvent,
+        id=event_id,
+        status__in=VOLUNTEER_VISIBLE_STATUSES,
+    )
+    if event.status == "COMPLETED":
+        messages.info(request, "Completed event registrations cannot be withdrawn.")
+        return redirect("volunteer_portal")
     volunteer = getattr(request.user, "volunteer_profile", None)
 
     if volunteer:
@@ -332,7 +377,11 @@ def cancel_volunteer_for_event(request, event_id):
 
 @login_required
 def volunteer_event_detail(request, event_id):
-    event = get_object_or_404(ScheduledEvent, id=event_id)
+    event = get_object_or_404(
+        ScheduledEvent,
+        id=event_id,
+        status__in=VOLUNTEER_VISIBLE_STATUSES,
+    )
     volunteer = getattr(request.user, "volunteer_profile", None)
 
     signup = None
@@ -362,7 +411,11 @@ def volunteer_event_detail(request, event_id):
 
     signup_form = None
 
-    if not is_signed_up and not event.volunteer_signup_full:
+    if (
+        not is_signed_up
+        and event_registration_is_open(event)
+        and not event.volunteer_signup_full
+    ):
         signup_form = EventVolunteerSignupForm()
 
     return render(

@@ -186,12 +186,14 @@
 
                                     <a
                                         href="{% url 'volunteer_event_detail' event.id %}"
-                                        class="calendar-event"
+                                        class="calendar-event event-status-{{ event.status|lower }}"
                                     >
                                         <span class="calendar-event-name">
                                             {{ event.event_name }}
                                         </span>
-
+                                        <div class="mt-1 mb-1">
+                                            {% include "outreach/partials/event_status_badge.html" %}
+                                        </div>
 
                                         {% if event.start_time %}
                                             <span class="calendar-event-time">
@@ -209,14 +211,16 @@
                                             </span>
                                         {% endif %}
 
-                                        {% if not event.allow_volunteer_registration %}
-                                            <span class="calendar-event-full">
-                                                INFORMATION ONLY
-                                            </span>
-                                        {% elif event.volunteer_signup_full %}
-                                            <span class="calendar-event-full">
-                                                Full
-                                            </span>
+                                        {% if event.status == "PLANNED" or event.status == "CONFIRMED" %}
+                                            {% if not event.allow_volunteer_registration %}
+                                                <span class="calendar-event-full">
+                                                    INFORMATION ONLY
+                                                </span>
+                                            {% elif event.volunteer_signup_full %}
+                                                <span class="calendar-event-full">
+                                                    Full
+                                                </span>
+                                            {% endif %}
                                         {% endif %}
                                     </a>
 
@@ -363,7 +367,7 @@
         padding: 0.45rem 0.5rem;
         border-radius: 6px;
         background: rgba(255, 255, 255, 0.92);
-        border-left: 4px solid #d6a600;
+        border-left: 4px solid var(--event-status-color, #6c757d);
         color: #212529;
         text-decoration: none;
         font-size: 0.78rem;

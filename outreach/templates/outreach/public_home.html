@@ -28,11 +28,22 @@
         <section class="mb-5">
             <p class="eyebrow text-muted">Next Upcoming Event</p>
 
-            <article class="featured-event-card">
+                <article class="featured-event-card"
+                    style="border-left: 5px solid
+                        {% if featured_event.status == 'CONFIRMED' %}#198754
+                        {% else %}#0d6efd{% endif %};">
                 <div class="row g-4 align-items-center">
                     <div class="col-md-8">
                         <h2>{{ featured_event.event_name }}</h2>
-
+                            <div class="mb-3">
+                                <span class="badge"
+                                    style="background-color:
+                                        {% if featured_event.status == 'CONFIRMED' %}#198754
+                                        {% else %}#0d6efd{% endif %};
+                                        color: #ffffff;">
+                                    {{ featured_event.get_status_display|upper }}
+                                </span>
+                            </div>
                         <p class="lead mb-3">
                             {{ featured_event.event_date|date:"F j, Y" }}
                             at {{ featured_event.start_time|time:"g:i A" }}
@@ -73,10 +84,27 @@
             <div class="row g-4">
                 {% for event in upcoming_events %}
                     <div class="col-md-6 col-lg-3">
-                        <article class="card h-100 event-card">
+                        <article class="card h-100 event-card"
+                            style="border-left: 5px solid
+                                {% if event.status == 'CANCELLED' %}#dc3545
+                                {% elif event.status == 'RESCHEDULED' %}#e68a00
+                                {% elif event.status == 'CONFIRMED' %}#198754
+                                {% elif event.status == 'PLANNED' %}#0d6efd
+                                {% else %}#6c757d{% endif %};">
                             <div class="card-body">
                                 <h3 class="card-title h5">{{ event.event_name }}</h3>
-
+                                <div class="mb-2">
+                                    <span class="badge"
+                                        style="background-color:
+                                            {% if event.status == 'CANCELLED' %}#dc3545
+                                            {% elif event.status == 'RESCHEDULED' %}#e68a00
+                                            {% elif event.status == 'CONFIRMED' %}#198754
+                                            {% elif event.status == 'PLANNED' %}#0d6efd
+                                            {% else %}#6c757d{% endif %};
+                                            color: {% if event.status == 'RESCHEDULED' %}#000000{% else %}#ffffff{% endif %};">
+                                        {{ event.get_status_display|upper }}
+                                    </span>
+                                </div>
                                 <p class="card-text">
                                     <strong>Date:</strong> {{ event.event_date|date:"F j, Y" }}<br>
                                     <strong>Time:</strong> {{ event.start_time|time:"g:i A" }}<br>

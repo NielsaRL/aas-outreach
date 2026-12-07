@@ -141,22 +141,38 @@
             border-radius: 7px;
             font-size: .75rem;
             font-weight: 600;
-            background: #e8f0fc;
-            color: #234f89;
+            background: var(--event-status-color, #6c757d);
+            color: var(--event-status-text, #ffffff);
+            white-space: nowrap;
         }
 
-        .status.confirmed {
-            background: #d9f3e3;
-            color: #176b3b;
+        .event-card.planned {
+            --event-status-color: #0d6efd;
+            --event-status-text: #ffffff;
         }
 
-        .status.cancelled {
-            background: #fde8e8;
-            color: #a51e29;
+        .event-card.confirmed {
+            --event-status-color: #198754;
+            --event-status-text: #ffffff;
         }
 
         .event-card.cancelled {
-            border-left: 4px solid #b42332;
+            --event-status-color: #dc3545;
+            --event-status-text: #ffffff;
+        }
+
+        .event-card.rescheduled {
+            --event-status-color: #e68a00;
+            --event-status-text: #000000;
+        }
+
+        .event-card.completed {
+            --event-status-color: #6c757d;
+            --event-status-text: #ffffff;
+        }
+
+        .event-card {
+            border-left: 4px solid var(--event-status-color, #6c757d);
         }
 
         .empty {
@@ -209,7 +225,7 @@
         <div class="event-list">
 
             {% for event in events %}
-                <article class="event-card {% if event.status == 'CANCELLED' %}cancelled{% endif %}">
+                <article class="event-card {{ event.status|lower }}">
 
                     <div class="date-block">
                         <div class="date-month">
@@ -285,10 +301,8 @@
                     </div>
 
                     <div class="event-status">
-                        <span class="status
-                            {% if event.status == 'CONFIRMED' %}confirmed{% endif %}
-                            {% if event.status == 'CANCELLED' %}cancelled{% endif %}">
-                            {{ event.get_status_display }}
+                        <span class="status">
+                            {{ event.get_status_display|upper }}
                         </span>
                     </div>
 

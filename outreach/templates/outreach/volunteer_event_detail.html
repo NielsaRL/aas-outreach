@@ -9,8 +9,29 @@
         <p class="eyebrow text-muted">Event Details</p>
         <h1>{{ event.event_name }}</h1>
     </section>
+    <div class="mt-2 mb-3">
+    {% include "outreach/partials/event_status_badge.html" %}
+</div>
 
-    <section class="aas-card p-4 mb-4">
+    {% if event.status == "CANCELLED" %}
+        <div class="event-status-notice event-status-cancelled">
+            <strong>This event has been cancelled.</strong>
+            <p class="mb-0 mt-2">
+                Volunteer registration is closed.
+                Attendance is no longer required.
+            </p>
+        </div>
+    {% elif event.status == "RESCHEDULED" %}
+        <div class="event-status-notice event-status-rescheduled">
+            <strong>This event has been rescheduled.</strong>
+            <p class="mb-0 mt-2">
+                Please check the outreach calendar for updated
+                event information.
+            </p>
+        </div>
+    {% endif %}
+
+    <section class="aas-card p-4 mb-4 event-status-card event-status-{{ event.status|lower }}">
         <h2 class="h4 mb-3">Event Information</h2>
 
         <p>
@@ -92,15 +113,17 @@
                 {{ event.telescope_count }}
             </p>
 
-            {% if event.volunteer_capacity %}
-                {% if event.volunteer_signup_full %}
-                    <div class="alert alert-warning mb-0">
-                        Volunteer registration is full.
-                    </div>
-                {% else %}
-                    <div class="alert alert-info mb-0">
-                        {{ event.volunteer_spots_remaining }} volunteer spots remaining.
-                    </div>
+            {% if event.status == "PLANNED" or event.status == "CONFIRMED" %}
+                {% if event.volunteer_capacity %}
+                    {% if event.volunteer_signup_full %}
+                        <div class="alert alert-warning mb-0">
+                            Volunteer registration is full.
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info mb-0">
+                            {{ event.volunteer_spots_remaining }} volunteer spots remaining.
+                        </div>
+                    {% endif %}
                 {% endif %}
             {% endif %}
 
@@ -366,7 +389,32 @@
 
     <section class="aas-card p-4">
 
-        {% if not event.allow_volunteer_registration %}
+        {% if event.status != "PLANNED" and event.status != "CONFIRMED" %}
+
+            <div class="event-status-notice event-status-{{ event.status|lower }}">
+                <strong>Volunteer registration is closed.</strong>
+
+                {% if is_signed_up %}
+                    <p class="mb-0 mt-2">
+                        Your existing volunteer registration
+                        has been retained.
+                    </p>
+                {% endif %}
+            </div>
+
+            {% if is_signed_up and event.status != "COMPLETED" %}
+                <form method="post"
+                    action="{% url 'cancel_volunteer_for_event' event.id %}">
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="btn btn-outline-danger">
+                        Cancel Signup
+                    </button>
+                </form>
+            {% endif %}
+
+        {% elif not event.allow_volunteer_registration %}
 
             <div class="alert alert-info mb-0">
                 <strong>INFORMATION ONLY</strong>

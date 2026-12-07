@@ -258,3 +258,67 @@ body {
 .portal-divider::after {
     margin-left: 1rem;
 }
+
+/* =========================================
+   Shared Event Status Styling
+   ========================================= */
+
+.event-status-confirmed {
+    --event-status-color: #198754;
+    --event-status-text: #ffffff;
+}
+
+.event-status-planned {
+    --event-status-color: #0d6efd;
+    --event-status-text: #ffffff;
+}
+
+.event-status-cancelled {
+    --event-status-color: #dc3545;
+    --event-status-text: #ffffff;
+}
+
+.event-status-rescheduled {
+    --event-status-color: #e68a00;
+    --event-status-text: #000000;
+}
+
+.event-status-completed {
+    --event-status-color: #6c757d;
+    --event-status-text: #ffffff;
+}
+
+/* Event card borders */
+
+.event-status-card {
+    border-left: 5px solid var(--event-status-color, #6c757d);
+}
+
+/* Event status badges */
+
+.event-status-badge {
+    background-color: var(--event-status-color, #6c757d);
+    color: var(--event-status-text, #ffffff);
+    font-weight: 600;
+    letter-spacing: 0.025em;
+}
+
+/* Event status notices */
+
+.event-status-notice {
+    border-left: 5px solid var(--event-status-color, #6c757d);
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background-color: #f8f9fa;
+    border-radius: 0.375rem;
+}
+
+.event-status-notice.event-status-cancelled {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+.event-status-notice.event-status-rescheduled {
+    background-color: #fff3cd;
+    color: #664d03;
+}

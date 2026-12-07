@@ -17,10 +17,16 @@ def public_event_gallery(request):
 
     events = (
         ScheduledEvent.objects
-        .filter(
-            show_on_public_website=True,
-            event_date__gte=today - timedelta(days=1),
-        )
+            .filter(
+                show_on_public_website=True,
+                event_date__gte=today - timedelta(days=1),
+                status__in=[
+                    "PLANNED",
+                    "CONFIRMED",
+                    "CANCELLED",
+                    "RESCHEDULED",
+                ],
+            )
         .select_related("partner")
         .order_by("event_date", "start_time")
     )
